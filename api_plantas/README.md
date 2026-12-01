@@ -30,7 +30,7 @@ api_plantas/
 
 1. **Crea la base de datos en MySQL:**
    ```sql
-   CREATE DATABASE plantas_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE pochota CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
    *(Opcional: puedes ejecutar `sql/schema.sql`, aunque FastAPI también crea las tablas automáticamente al arrancar).*
 

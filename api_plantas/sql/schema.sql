@@ -1,9 +1,9 @@
 -- Esquema MySQL correspondiente al diagrama de la base de datos.
-CREATE DATABASE IF NOT EXISTS plantas_db
+CREATE DATABASE IF NOT EXISTS pochota
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE plantas_db;
+USE pochota;
 
 CREATE TABLE IF NOT EXISTS `Login` (
     id INT AUTO_INCREMENT PRIMARY KEY,
