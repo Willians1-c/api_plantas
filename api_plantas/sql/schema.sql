@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `Publicacion` (
     id INT AUTO_INCREMENT PRIMARY KEY,
     `Usuario_id` INT NOT NULL,
     `Contenido` TEXT NOT NULL,
-    `Foto_publicacion` VARCHAR(500) NULL,
+    `Foto_publicacion` VARCHAR(3000) NULL,
     `Fecha_publicacion` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_publicacion_usuario FOREIGN KEY (`Usuario_id`)
         REFERENCES `Usuario`(id) ON DELETE CASCADE

@@ -65,7 +65,8 @@ api_plantas/
 
 ## Notas importantes
 
-- **Imágenes:** Las columnas de imagen son `VARCHAR(500)` según el diagrama; envía una URL o una cadena que no supere 500 caracteres.
+- **Imágenes:** `foto_publicacion` acepta hasta 3000 caracteres; las demás columnas de imagen siguen limitadas a 500.
+- **Bases de datos existentes:** `create_all()` no modifica columnas existentes. Para ampliar `foto_publicacion`, ejecuta `ALTER TABLE Publicacion MODIFY Foto_publicacion VARCHAR(3000) NULL;`.
 - **Campos de comunidad y bitácora:** Las publicaciones usan `contenido` y `foto_publicacion`; los comentarios, `comentario`; y las anotaciones, `planta_id` y `anotacion`. La fecha de registro se genera automáticamente.
 - **Autenticación:** Los endpoints de registro e inicio de sesión reciben `contrasena` junto con `correo`.
 - **Notificaciones:** Al comentar una publicación ajena se registra una notificación ligada al comentario. El esquema no incluye token de dispositivo, así que no se envían notificaciones push.

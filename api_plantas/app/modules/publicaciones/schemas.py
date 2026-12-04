@@ -3,12 +3,12 @@ from pydantic import BaseModel, Field
 
 class PublicacionCreateRequest(BaseModel):
     contenido: str = Field(..., min_length=3)
-    foto_publicacion: str | None = Field(default=None, max_length=500)
+    foto_publicacion: str | None = Field(default=None, max_length=3000)
 
 
 class PublicacionPatchRequest(BaseModel):
     contenido: str | None = Field(default=None, min_length=3)
-    foto_publicacion: str | None = Field(default=None, max_length=500)
+    foto_publicacion: str | None = Field(default=None, max_length=3000)
 
 
 class ComentarioCreateRequest(BaseModel):

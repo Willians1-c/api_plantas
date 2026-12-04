@@ -11,7 +11,7 @@ class Publicacion(Base):
     id = Column(Integer, primary_key=True, autoincrement=True, index=True)
     usuario_id = Column("Usuario_id", Integer, ForeignKey("Usuario.id", ondelete="CASCADE"), nullable=False, index=True)
     contenido = Column("Contenido", Text, nullable=False)
-    foto_publicacion = Column("Foto_publicacion", String(500), nullable=True)
+    foto_publicacion = Column("Foto_publicacion", String(3000), nullable=True)
     fecha_publicacion = Column(
         "Fecha_publicacion",
         DateTime,
