@@ -1,10 +1,26 @@
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 from app.modules.auth.models import Login, Usuario
+from app.modules.publicaciones.models import Comentario
 from app.modules.usuarios.models import Notificacion
-from app.modules.usuarios.schemas import UsuarioPatchRequest
+from app.modules.usuarios.schemas import TokenFcmRequest, UsuarioPatchRequest
 from app.core.exceptions import AppException
 from app.core.utils import ensure_non_empty_patch
+
+
+def update_fcm_token(db: Session, usuario_id: int, payload: TokenFcmRequest) -> dict:
+    usuario = db.query(Usuario).filter(Usuario.id == usuario_id).first()
+    if not usuario:
+        raise AppException(404, "Usuario no encontrado")
+
+    token_fcm = payload.token_fcm.strip()
+    if not token_fcm:
+        raise AppException(422, "El token FCM no puede estar vacío")
+
+    usuario.token_fcm = token_fcm
+    db.commit()
+
+    return {"registrado": True}
 
 
 def get_usuario_profile(db: Session, usuario_id: int) -> dict:
@@ -69,20 +85,31 @@ def list_user_notifications(db: Session, usuario_id: int) -> list[dict]:
 
     notificaciones = (
         db.query(Notificacion)
+        .options(
+            joinedload(Notificacion.comentario)
+            .joinedload(Comentario.usuario)
+            .joinedload(Usuario.login)
+        )
         .filter(Notificacion.usuario_id == usuario_id)
         .order_by(Notificacion.fecha_notificacion.desc())
         .all()
     )
 
-    return [
-        {
-            "id": n.id,
-            "comentario_id": n.comentario_id,
-            "leida": n.leida,
-            "fecha_notificacion": n.fecha_notificacion.isoformat() + "Z",
-        }
-        for n in notificaciones
-    ]
+    data = []
+    for notificacion in notificaciones:
+        autor = notificacion.comentario.usuario
+        data.append(
+            {
+                "id": notificacion.id,
+                "comentario_id": notificacion.comentario_id,
+                "leida": notificacion.leida,
+                "fecha_notificacion": notificacion.fecha_notificacion.isoformat() + "Z",
+                "mensaje": f"{autor.nombre_usuario} comentó tu publicación.",
+                "autor_comentario": autor.nombre_usuario,
+            }
+        )
+
+    return data
 
 
 def list_all_users_admin(db: Session, page: int, limit: int, buscar: str | None = None) -> dict:

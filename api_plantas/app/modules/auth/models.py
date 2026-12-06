@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, func
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, func
 from sqlalchemy.orm import relationship
 from app.core.database import Base
 
@@ -33,6 +33,7 @@ class Usuario(Base):
     nombre_usuario = Column(String(60), unique=True, nullable=False, index=True)
     foto_perfil = Column(String(500), nullable=True)
     biografia = Column(String(250), nullable=True)
+    token_fcm = Column(Text, nullable=True)
 
     login = relationship("Login", back_populates="usuario")
     notificaciones = relationship("Notificacion", back_populates="usuario", cascade="all, delete-orphan")

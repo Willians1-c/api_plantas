@@ -1,4 +1,7 @@
+import logging
+
 from sqlalchemy import func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload
 from app.modules.publicaciones.models import Publicacion, Comentario
 from app.modules.auth.models import Usuario
@@ -9,7 +12,10 @@ from app.modules.publicaciones.schemas import (
     ComentarioCreateRequest,
 )
 from app.core.exceptions import AppException
+from app.core.notifications import send_push_notification
 from app.core.utils import ensure_non_empty_patch
+
+logger = logging.getLogger("api_plantas.publicaciones")
 
 
 def list_publicaciones(
@@ -188,8 +194,29 @@ def create_comentario(
         )
         db.add(notificacion)
 
+    token_fcm = publicacion.usuario.token_fcm
+    nombre_usuario = autor_comentario.nombre_usuario
     db.commit()
     db.refresh(nuevo_comentario)
+
+    if publicacion.usuario_id != usuario_id and token_fcm:
+        resultado_push = send_push_notification(
+            device_token=token_fcm,
+            title="Nuevo comentario",
+            body=f"{nombre_usuario} ha comentado tu publicación.",
+            data={"id_publicacion": str(publicacion_id)},
+        )
+        if resultado_push == "invalid_token":
+            try:
+                (
+                    db.query(Usuario)
+                    .filter(Usuario.id == publicacion.usuario_id, Usuario.token_fcm == token_fcm)
+                    .update({Usuario.token_fcm: None}, synchronize_session=False)
+                )
+                db.commit()
+            except SQLAlchemyError:
+                db.rollback()
+                logger.exception("No se pudo eliminar un token FCM inválido")
 
     return {
         "id": nuevo_comentario.id,

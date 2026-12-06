@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import Base, engine
 from app.core.exceptions import register_exception_handlers
+from app.core.notifications import initialize_firebase
 
 # Importacion de todos los modelos para que SQLAlchemy registre las tablas correctamente
 from app.modules.auth import models as auth_models  # noqa: F401
@@ -28,6 +29,7 @@ from app.modules.bitacoras.router import router as bitacoras_router
 async def lifespan(app: FastAPI):
     # Crea las tablas en MySQL si aun no existen
     Base.metadata.create_all(bind=engine)
+    initialize_firebase(settings.FCM_CREDENTIALS_PATH)
     yield
 
 

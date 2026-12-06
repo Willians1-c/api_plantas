@@ -1,12 +1,26 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from app.core.database import get_db
-from app.core.dependencies import get_current_user, require_admin, assert_owner
-from app.modules.usuarios.schemas import UsuarioPatchRequest
+from app.core.dependencies import get_current_user, require_admin, require_usuario_profile, assert_owner
+from app.modules.usuarios.schemas import TokenFcmRequest, UsuarioPatchRequest
 from app.modules.usuarios import service
 
 router = APIRouter(tags=["2. Perfil y Notificaciones"])
 admin_router = APIRouter(prefix="/admin", tags=["7. Gestión de Usuarios (Admin)"])
+
+
+@router.post("/usuarios/token-fcm", status_code=status.HTTP_200_OK)
+def post_fcm_token(
+    payload: TokenFcmRequest,
+    db: Session = Depends(get_db),
+    current_user: dict = Depends(require_usuario_profile),
+):
+    data = service.update_fcm_token(db, current_user["usuario_id"], payload)
+    return {
+        "status": "success",
+        "message": "Token FCM actualizado correctamente",
+        "data": data,
+    }
 
 
 @router.get("/usuarios/{id}", status_code=status.HTTP_200_OK)

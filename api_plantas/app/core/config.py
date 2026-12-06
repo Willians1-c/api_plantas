@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 horas
     CORS_ORIGINS: str = "*"
+    FCM_CREDENTIALS_PATH: str | None = None
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

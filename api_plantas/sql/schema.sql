@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS `Usuario` (
     nombre_usuario VARCHAR(60) NOT NULL UNIQUE,
     foto_perfil VARCHAR(500) NULL,
     biografia VARCHAR(250) NULL,
+    token_fcm TEXT NULL,
     CONSTRAINT fk_usuario_login FOREIGN KEY (login_id)
         REFERENCES `Login`(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
